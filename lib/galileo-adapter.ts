@@ -24,7 +24,12 @@ export function galileo(modelId: string): AIModel {
       // Ensure API key is available
       const apiKey = process.env.GALILEO_API_KEY
       if (!apiKey) {
-        throw new Error("GALILEO_API_KEY is not defined")
+        throw new Error("GALILEO_API_KEY is not defined or is set to a placeholder value")
+      }
+      
+      // Check if the API key is just a placeholder
+      if (apiKey === "your_galileo_api_key_here") {
+        throw new Error("GALILEO_API_KEY is set to a placeholder value. Please set a real API key.")
       }
 
       try {
@@ -45,6 +50,7 @@ export function galileo(modelId: string): AIModel {
 
         if (!response.ok) {
           const errorText = await response.text()
+          console.error(`Galileo API error (${response.status}): ${errorText}`)
           throw new Error(`Galileo API error (${response.status}): ${errorText}`)
         }
 

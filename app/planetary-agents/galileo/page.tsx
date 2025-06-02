@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { getPlanetaryDignity } from "@/lib/astrological-data"
 import { Badge } from "@/components/ui/badge"
+import { Copy } from "lucide-react"
+import { toast } from "sonner"
 
 type Message = {
   role: "user" | "agent"
@@ -88,16 +90,28 @@ export default function GalileoAgentPage() {
       const data = await response.json()
 
       if (response.ok) {
-        const agentMessage: Message = { role: "agent", content: data.response }
+        const agentMessage: Message = { 
+          role: "agent", 
+          content: data.response.content || data.response
+        }
         setMessages((prev) => [...prev, agentMessage])
       } else {
-        throw new Error(data.error || "Failed to get response")
+        // Handle specific error cases
+        if (data.error === "Configuration Error: Missing API keys") {
+          const errorMessage: Message = {
+            role: "agent",
+            content: "Unable to respond because API keys are missing. Please add your Galileo API key to the .env file to enable this feature.",
+          }
+          setMessages((prev) => [...prev, errorMessage])
+        } else {
+          throw new Error(data.error || "Failed to get response")
+        }
       }
     } catch (error) {
       console.error("Error:", error)
       const errorMessage: Message = {
         role: "agent",
-        content: "Sorry, I encountered an error while processing your request.",
+        content: "Sorry, I encountered an error while processing your request. Please check the console for more details.",
       }
       setMessages((prev) => [...prev, errorMessage])
     } finally {
@@ -223,10 +237,23 @@ export default function GalileoAgentPage() {
                       className={`mb-4 p-3 rounded-lg ${
                         msg.role === "user"
                           ? "bg-primary/10 ml-auto max-w-[80%]"
-                          : "bg-secondary/10 mr-auto max-w-[80%]"
+                          : "bg-secondary/10 mr-auto max-w-[80%] relative"
                       }`}
                     >
                       {msg.content}
+                      {msg.role === "agent" && (
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="absolute top-1 right-1 h-6 w-6 opacity-50 hover:opacity-100"
+                          onClick={() => {
+                            navigator.clipboard.writeText(msg.content);
+                            toast.success("Copied to clipboard");
+                          }}
+                        >
+                          <Copy className="h-3 w-3" />
+                        </Button>
+                      )}
                     </div>
                   ))}
                   <div ref={messagesEndRef} />

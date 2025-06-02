@@ -6,6 +6,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ThemeProvider } from "@/components/theme-provider"
 import { PlanetaryDataProvider } from "@/components/planetary-data-provider"
+import { Toaster } from "sonner"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -42,6 +43,9 @@ export default function RootLayout({
                   />
                 </Link>
                 <nav className="hidden md:flex items-center gap-6">
+                  <Link href="/chart-of-the-moment" className="text-sm font-medium">
+                    Chart of the Moment
+                  </Link>
                   <Link href="/astrological-agents" className="text-sm font-medium">
                     Agents
                   </Link>
@@ -57,10 +61,14 @@ export default function RootLayout({
                   <Link href="/planetary-agents/model-training" className="text-sm font-medium">
                     Model Training
                   </Link>
+                  <Link href="/planetary-agents/alchm-quantities" className="text-sm font-medium">
+                    Alchm Quantities
+                  </Link>
                 </nav>
               </div>
             </header>
             <main>{children}</main>
+            <Toaster position="top-center" />
           </PlanetaryDataProvider>
         </ThemeProvider>
       </body>

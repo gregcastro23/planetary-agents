@@ -1,20 +1,38 @@
 import { generateText } from "ai"
 import { openai } from "@ai-sdk/openai"
 import { NextResponse } from "next/server"
-import { verifyApiKeys } from "../secure-config"
+import { verifyApiKeys, config } from "../secure-config"
 import { fetchPlanetaryPositions, getCurrentDateTimeLocation, extractPlanetaryPositions } from "@/lib/astrologize-api"
 
 export async function POST(req: Request) {
-  // Verify API keys are available
-  if (!verifyApiKeys()) {
-    return NextResponse.json(
-      { error: "API keys not configured. Please set up environment variables." },
-      { status: 500 },
-    )
-  }
-
   try {
+    // Check if API keys are available
+    const apiKeysAvailable = verifyApiKeys()
+    
+    if (!apiKeysAvailable) {
+      // Return a helpful response when API keys are missing
+      return NextResponse.json({
+        success: false,
+        message: "API keys missing. Please set up your environment variables.",
+        setup_instructions: "See the README.md and docs/api-keys-guide.md for instructions on setting up API keys.",
+        error: "Configuration Error: Missing API keys",
+        fallback_response: {
+          content: "I'm a planetary agent, but I cannot provide a full response because the API keys are missing. Please set up your environment variables to enable full functionality.",
+          planetary_advice: "The stars suggest setting up your API keys to unlock the full cosmic wisdom."
+        }
+      }, { status: 503 }) // 503 Service Unavailable
+    }
+    
     const { planet, sign, degree, question, useCurrentPosition } = await req.json()
+    
+    // Validate inputs when not using current position
+    if (useCurrentPosition !== true && (!planet || !sign)) {
+      return NextResponse.json({ 
+        success: false, 
+        error: "Validation Error", 
+        message: "Planet and sign are required when not using current positions" 
+      }, { status: 400 })
+    }
     
     let actualPlanet = planet || "Sun"
     let actualSign = sign || "Aries"
@@ -75,6 +93,10 @@ Always provide astrological wisdom that's accurate to traditional planetary dign
     })
   } catch (error) {
     console.error("Error in planetary agent:", error)
-    return NextResponse.json({ error: "Failed to process request" }, { status: 500 })
+    return NextResponse.json({ 
+      success: false, 
+      error: "Failed to process request",
+      message: error instanceof Error ? error.message : "Unknown error" 
+    }, { status: 500 })
   }
 }
