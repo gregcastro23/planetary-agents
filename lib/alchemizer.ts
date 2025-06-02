@@ -17,6 +17,17 @@ interface AlchemyData {
   'Energy': number;
   'Sun Sign': string;
   'Chart Ruler': string;
+  'Thermodynamic Metrics': {
+    'Kalchm': number;
+    'Monica': number;
+    'Gregs Energy': number;
+    'Element Values': {
+      'Fire': number;
+      'Water': number;
+      'Air': number;
+      'Earth': number;
+    };
+  };
 }
 
 interface PlanetaryData {
@@ -102,6 +113,19 @@ export async function generateAlchmForCurrentMoment(): Promise<AlchemyData> {
     const totalDayEssence = isSunAboveHorizon ? totalEssence * 1.2 : totalEssence * 0.8;
     const totalNightEssence = !isSunAboveHorizon ? totalEssence * 1.2 : totalEssence * 0.8;
     
+    // Calculate elemental values
+    const elementValues = calculateElementalValues(planetaryData);
+    
+    // Calculate thermodynamic metrics
+    const alchemicalValues = {
+      Spirit: normalize(totalSpirit),
+      Essence: normalize(totalEssence),
+      Matter: normalize(totalMatter),
+      Substance: normalize(totalSubstance)
+    };
+    
+    const thermodynamicMetrics = calculateThermodynamicMetrics(alchemicalValues, elementValues);
+    
     // Determine dominant element
     const dominantElement = calculateDominantElement(planetaryData);
     
@@ -120,10 +144,10 @@ export async function generateAlchmForCurrentMoment(): Promise<AlchemyData> {
     // Construct and return the alchemical data
     return {
       'Alchemy Effects': {
-        'Total Spirit': normalize(totalSpirit),
-        'Total Essence': normalize(totalEssence),
-        'Total Matter': normalize(totalMatter),
-        'Total Substance': normalize(totalSubstance),
+        'Total Spirit': alchemicalValues.Spirit,
+        'Total Essence': alchemicalValues.Essence,
+        'Total Matter': alchemicalValues.Matter,
+        'Total Substance': alchemicalValues.Substance,
         'Total Day Essence': normalize(totalDayEssence),
         'Total Night Essence': normalize(totalNightEssence)
       },
@@ -133,7 +157,13 @@ export async function generateAlchmForCurrentMoment(): Promise<AlchemyData> {
       'Reactivity': reactivity,
       'Energy': energy,
       'Sun Sign': sunSign,
-      'Chart Ruler': chartRuler
+      'Chart Ruler': chartRuler,
+      'Thermodynamic Metrics': {
+        'Kalchm': thermodynamicMetrics.kalchm,
+        'Monica': thermodynamicMetrics.monica,
+        'Gregs Energy': thermodynamicMetrics.gregsEnergy,
+        'Element Values': elementValues
+      }
     };
     
   } catch (error) {
@@ -293,4 +323,115 @@ function getChartRuler(ascendantLongitude: number): string {
   
   const signIndex = Math.floor(ascendantLongitude / 30);
   return rulers[signIndex % 12];
+}
+
+// Core alchemical calculations for Kalchm and Monica constant
+function calculateThermodynamicMetrics(alchemicalValues: any, elementValues: any) {
+  const { Spirit, Essence, Matter, Substance } = alchemicalValues;
+  const { Fire, Water, Air, Earth } = elementValues;
+  
+  // Heat calculation (using provided formula)
+  const heatNum = Math.pow(Spirit, 2) + Math.pow(Fire, 2);
+  const heatDen = Math.pow(Substance + Essence + Matter + Water + Air + Earth, 2);
+  const heat = heatDen > 0 ? heatNum / heatDen : 0;
+  
+  // Entropy calculation
+  const entropyNum = Math.pow(Spirit, 2) + Math.pow(Substance, 2) + Math.pow(Fire, 2) + Math.pow(Air, 2);
+  const entropyDen = Math.pow(Essence + Matter + Earth + Water, 2);
+  const entropy = entropyDen > 0 ? entropyNum / entropyDen : 0;
+  
+  // Reactivity calculation
+  const reactivityNum = Math.pow(Spirit, 2) + Math.pow(Substance, 2) + Math.pow(Essence, 2) + 
+                       Math.pow(Fire, 2) + Math.pow(Air, 2) + Math.pow(Water, 2);
+  const reactivityDen = Math.pow(Matter + Earth, 2);
+  const reactivity = reactivityDen > 0 ? reactivityNum / reactivityDen : 0;
+  
+  // Greg's Energy
+  const gregsEnergy = heat - (entropy * reactivity);
+  
+  // Kalchm calculation - handling edge cases
+  let kalchm = NaN;
+  if (Spirit > 0 && Essence > 0 && Matter > 0 && Substance > 0) {
+    try {
+      kalchm = (Math.pow(Spirit, Spirit) * Math.pow(Essence, Essence)) /
+               (Math.pow(Matter, Matter) * Math.pow(Substance, Substance));
+      // Handle infinity and extremely large values
+      if (!isFinite(kalchm) || kalchm > 1e10) {
+        kalchm = NaN;
+      }
+    } catch (error) {
+      kalchm = NaN;
+    }
+  }
+  
+  // Monica constant - handling edge cases
+  let monica = NaN;
+  if (kalchm > 0 && isFinite(kalchm) && reactivity !== 0) {
+    try {
+      const lnK = Math.log(kalchm);
+      if (lnK !== 0) {
+        monica = -gregsEnergy / (reactivity * lnK);
+        // Handle infinity and extremely large values
+        if (!isFinite(monica) || Math.abs(monica) > 1e10) {
+          monica = NaN;
+        }
+      }
+    } catch (error) {
+      monica = NaN;
+    }
+  }
+  
+  return {
+    heat,
+    entropy,
+    reactivity,
+    gregsEnergy,
+    kalchm,
+    monica
+  };
+}
+
+// Calculate elemental values based on planetary positions and zodiac elements
+function calculateElementalValues(planetaryData: PlanetaryData): { Fire: number; Water: number; Air: number; Earth: number } {
+  const elements = { Fire: 0, Water: 0, Air: 0, Earth: 0 };
+  
+  // Weight each planet by its astrological significance
+  const planetWeights = {
+    sun: 3.0,
+    moon: 2.5,
+    mercury: 1.5,
+    venus: 2.0,
+    mars: 2.0,
+    jupiter: 2.5,
+    saturn: 2.0,
+    uranus: 1.0,
+    neptune: 1.0,
+    pluto: 1.0,
+    ascendant: 2.5
+  };
+  
+  // Calculate elemental influence from each planet
+  for (const [planet, data] of Object.entries(planetaryData)) {
+    if (data?.longitude !== undefined && planetWeights[planet as keyof typeof planetWeights]) {
+      const weight = planetWeights[planet as keyof typeof planetWeights];
+      const sign = Math.floor(data.longitude / 30);
+      
+      // Assign elemental values based on zodiac sign
+      if (sign % 4 === 0) elements.Fire += weight * 25; // Aries, Leo, Sagittarius
+      if (sign % 4 === 1) elements.Earth += weight * 25; // Taurus, Virgo, Capricorn
+      if (sign % 4 === 2) elements.Air += weight * 25; // Gemini, Libra, Aquarius
+      if (sign % 4 === 3) elements.Water += weight * 25; // Cancer, Scorpio, Pisces
+    }
+  }
+  
+  // Normalize values to a reasonable range (0-100)
+  const total = elements.Fire + elements.Water + elements.Air + elements.Earth;
+  if (total > 0) {
+    elements.Fire = (elements.Fire / total) * 100;
+    elements.Water = (elements.Water / total) * 100;
+    elements.Air = (elements.Air / total) * 100;
+    elements.Earth = (elements.Earth / total) * 100;
+  }
+  
+  return elements;
 } 
