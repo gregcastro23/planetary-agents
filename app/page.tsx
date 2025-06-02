@@ -14,7 +14,7 @@ export default function HomePage() {
     // Set a timeout to show fallback if iframe doesn't load
     const timer = setTimeout(() => {
       setShowFallback(true)
-    }, 5000) // 5 second timeout
+    }, 15000) // 15 second timeout
 
     return () => clearTimeout(timer)
   }, [])
