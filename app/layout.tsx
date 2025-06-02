@@ -11,7 +11,7 @@ import { Toaster } from "sonner"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Alchm Kitchen - Astrological Agents",
+  title: "Alchm - Astrological Agents",
   description: "Advanced astrological agents powered by AI",
     generator: 'v0.dev'
 }
