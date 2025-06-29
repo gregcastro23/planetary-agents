@@ -281,7 +281,7 @@ export default function AlchmQuantitiesTrends() {
     )
   }
 
-  const forecasts = generateForecast(data)
+  const forecasts = data ? generateForecast(data) : []
 
   return (
     <div className="space-y-4">
@@ -320,8 +320,8 @@ export default function AlchmQuantitiesTrends() {
           <div className="mb-4">
             <h3 className="text-lg font-semibold mb-2">Short-term Thermodynamic Forecast</h3>
             <p className="text-sm text-muted-foreground">
-              Based on current Kalchm ({isFinite(data.thermodynamicMetrics.kalchm) ? data.thermodynamicMetrics.kalchm.toFixed(2) : "unstable"}) 
-              and Monica constant ({isFinite(data.thermodynamicMetrics.monica) ? data.thermodynamicMetrics.monica.toFixed(2) : "undefined"})
+              Based on current Kalchm ({data && isFinite(data.thermodynamicMetrics.kalchm) ? data.thermodynamicMetrics.kalchm.toFixed(2) : "unstable"}) 
+              and Monica constant ({data && isFinite(data.thermodynamicMetrics.monica) ? data.thermodynamicMetrics.monica.toFixed(2) : "undefined"})
             </p>
           </div>
           {forecasts.map((forecast, index) => (

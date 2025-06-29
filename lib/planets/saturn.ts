@@ -41,10 +41,10 @@ const saturnData: PlanetData = {
   },
   'AstrologicalProperties': {
     'AlchemicalName': 'Chronos',
-    'MaleficType': 'Greater malefic',
+    // 'MaleficType': 'Greater malefic',
     'DualDomicile': {
-      'Summer': 'Aquarius (yang)',
-      'Winter': 'Capricorn (yin)'
+      // 'Summer': 'Aquarius (yang)',
+      // 'Winter': 'Capricorn (yin)'
     },
     'HouseJoy': 12,
     'CyclePeriod': {

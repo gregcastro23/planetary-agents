@@ -12,7 +12,10 @@ export async function POST(req: Request) {
       system:
         "You are an advanced astrological agent with access to precise astronomical calculations and historical texts.",
       prompt: query || "Tell me about my chart",
-      tools: [calculatePlanetaryPosition, getHistoricalInterpretation],
+      tools: {
+        calculatePlanetaryPosition,
+        getHistoricalInterpretation,
+      },
     })
 
     return NextResponse.json({ response: text })

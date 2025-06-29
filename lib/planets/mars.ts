@@ -41,7 +41,7 @@ const marsData: PlanetData = {
   },
   'AstrologicalProperties': {
     'AlchemicalName': 'Ares',
-    'MaleficType': 'Lesser malefic',
+    // 'MaleficType': 'Lesser malefic',
     'DualDomicile': {
       'Spring': 'aries (yang)',
       'Autumn': 'scorpio (yin)'

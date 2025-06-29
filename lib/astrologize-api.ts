@@ -6,6 +6,7 @@ interface AstrologizeRequest {
   minute: number
   latitude: number
   longitude: number
+  [key: string]: any
 }
 
 interface PlanetPosition {
@@ -13,8 +14,8 @@ interface PlanetPosition {
   sign: string
   degree: number
   minute: number
-  retrograde?: boolean
-  position?: number // absolute position in 360° zodiac
+  retrograde: boolean
+  position: number // absolute position in 360° zodiac
 }
 
 interface AscendantData {
@@ -92,7 +93,7 @@ const SIGN_BOUNDARIES = {
 // Convert absolute position to position within sign
 function positionWithinSign(absolutePosition: number, sign: string): { degree: number, minute: number } {
   // Get the starting degree of the sign
-  const signStart = SIGN_BOUNDARIES[sign] || 0
+  const signStart = SIGN_BOUNDARIES[sign as keyof typeof SIGN_BOUNDARIES] || 0
   
   // Calculate position within sign (0-30 degrees)
   let posInSign = absolutePosition - signStart
@@ -120,7 +121,7 @@ export async function fetchPlanetaryPositions(params: AstrologizeRequest): Promi
   // Ensure all required fields are present
   const requiredFields = ['year', 'month', 'date', 'hour', 'minute', 'latitude', 'longitude'];
   for (const field of requiredFields) {
-    if (params[field] === undefined || params[field] === null) {
+    if ((params as any)[field] === undefined || (params as any)[field] === null) {
       console.error(`Missing required field ${field} for astrologize API`);
       throw new Error(`Missing required field ${field} for planetary positions`);
     }
@@ -244,6 +245,7 @@ export function extractPlanetaryPositions(data: AstrologizeResponse): PlanetPosi
   // Sort planets in traditional order
   const planetOrder = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"]
   planets.sort((a, b) => {
+    if (!a || !b) return 0;
     const aIndex = planetOrder.indexOf(a.planet)
     const bIndex = planetOrder.indexOf(b.planet)
     
@@ -253,7 +255,7 @@ export function extractPlanetaryPositions(data: AstrologizeResponse): PlanetPosi
     return aIndex - bIndex
   })
   
-  return planets
+  return planets.filter((p): p is PlanetPosition => p !== null);
 }
 
 export function parsePlanetaryPosition(planetData: PlanetPosition): {
@@ -291,5 +293,32 @@ export function getCurrentDateTimeLocation(): AstrologizeRequest {
     minute: now.getMinutes(),
     latitude: 40.7128, // New York latitude
     longitude: -74.0060, // New York longitude
+  }
+}
+
+/**
+ * Calls the Alchemize API endpoint and returns the formatted response.
+ * @param params - The parameters for the alchemize calculation (should include planetary positions, date, etc.)
+ * @returns The alchemical analysis result from the API.
+ */
+export async function fetchAlchemizeAnalysis(params: Record<string, any>): Promise<any> {
+  const apiUrl = 'https://alchm-backend.onrender.com/alchemize';
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(params),
+      cache: 'no-store',
+    });
+    if (!response.ok) {
+      throw new Error(`Alchemize API request failed with status: ${response.status}`);
+    }
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error fetching alchemize analysis:', error);
+    throw error;
   }
 } 

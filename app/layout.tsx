@@ -61,6 +61,9 @@ export default function RootLayout({
                   <Link href="/planetary-agents/model-training" className="text-sm font-medium">
                     Model Training
                   </Link>
+                  <Link href="/planetary-agents/alchm-kitchen" className="text-sm font-medium">
+                    Alchm Kitchen
+                  </Link>
                   <Link href="/planetary-agents/alchm-quantities" className="text-sm font-medium">
                     Alchm Quantities
                   </Link>

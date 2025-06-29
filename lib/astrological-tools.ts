@@ -14,7 +14,7 @@ export const calculatePlanetaryPosition = {
       longitude: z.number(),
     }),
   }),
-  execute: async ({ planet, date, time, location }) => {
+  execute: async ({ planet, date, time, location }: { planet: string; date: string; time: string; location: { latitude: number; longitude: number } }) => {
     try {
       // Parse date and time
       const [year, month, day] = date.split('-').map(Number)
@@ -126,7 +126,7 @@ export const getHistoricalInterpretation = {
     ]),
     source: z.enum(["Ptolemy", "Lilly", "Alan Leo", "Modern"]),
   }),
-  execute: async ({ planet, sign, source }) => {
+  execute: async ({ planet, sign, source }: { planet: string; sign: string; source: string }) => {
     // Mock historical interpretations
     const interpretations: Record<string, Record<string, Record<string, string>>> = {
       Ptolemy: {

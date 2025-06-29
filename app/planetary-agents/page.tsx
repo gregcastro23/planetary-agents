@@ -38,7 +38,7 @@ export default function PlanetaryAgentsPage() {
 
   useEffect(() => {
     // Add window error handler for chunk loading errors
-    const handleError = (event) => {
+    const handleError = (event: ErrorEvent) => {
       const error = event.error || event;
       if (error && error.message && error.message.includes('Loading chunk')) {
         console.error('Chunk loading error detected:', error);

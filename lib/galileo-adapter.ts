@@ -1,5 +1,3 @@
-import type { AIModel, ModelProvider, GenerateTextOptions, GenerateTextResult, StreamTextOptions } from "ai"
-
 // Define Galileo response types
 type GalileoResponse = {
   text: string
@@ -10,6 +8,42 @@ type GalileoResponse = {
     total_tokens: number
   }
 }
+
+// Minimal local type definitions for compatibility
+export type ModelProvider = {
+  id: string;
+  name: string;
+};
+
+export type GenerateTextOptions = {
+  prompt: string;
+  system?: string;
+  maxTokens?: number;
+  temperature?: number;
+};
+
+export type GenerateTextResult = {
+  text: string;
+  finishReason: string;
+  usage: {
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+  };
+};
+
+export type StreamTextOptions = GenerateTextOptions;
+
+export type AIModel = {
+  id: string;
+  provider: ModelProvider;
+  displayName: string;
+  generateText: (options: GenerateTextOptions) => Promise<GenerateTextResult>;
+  streamText: (options: StreamTextOptions) => Promise<{
+    text: Promise<string>;
+    fullResponse: Promise<GenerateTextResult>;
+  }>;
+};
 
 export function galileo(modelId: string): AIModel {
   return {

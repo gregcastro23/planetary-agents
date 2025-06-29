@@ -347,7 +347,7 @@ export default function AlchmForecastChart() {
                 stroke="#ef4444" 
                 strokeWidth={2}
                 dot={{ fill: '#ef4444', strokeWidth: 0, r: 3 }}
-                strokeDasharray={(point: any) => point.isForecast ? "5 5" : "0"}
+                strokeDasharray="0"
               />
               <Line 
                 type="monotone" 
@@ -355,7 +355,7 @@ export default function AlchmForecastChart() {
                 stroke="#3b82f6" 
                 strokeWidth={2}
                 dot={{ fill: '#3b82f6', strokeWidth: 0, r: 3 }}
-                strokeDasharray={(point: any) => point.isForecast ? "5 5" : "0"}
+                strokeDasharray="0"
               />
               <Line 
                 type="monotone" 
@@ -363,7 +363,7 @@ export default function AlchmForecastChart() {
                 stroke="#f59e0b" 
                 strokeWidth={2}
                 dot={{ fill: '#f59e0b', strokeWidth: 0, r: 3 }}
-                strokeDasharray={(point: any) => point.isForecast ? "5 5" : "0"}
+                strokeDasharray="0"
               />
               <Line 
                 type="monotone" 
@@ -371,7 +371,7 @@ export default function AlchmForecastChart() {
                 stroke="#8b5cf6" 
                 strokeWidth={2}
                 dot={{ fill: '#8b5cf6', strokeWidth: 0, r: 3 }}
-                strokeDasharray={(point: any) => point.isForecast ? "5 5" : "0"}
+                strokeDasharray="0"
               />
             </LineChart>
           </ResponsiveContainer>
@@ -386,7 +386,7 @@ export default function AlchmForecastChart() {
             <div>
               <span className="text-muted-foreground">Kalchm:</span>
               <span className="ml-1 font-mono">
-                {isFinite(alchemyData.thermodynamicMetrics.kalchm) 
+                {alchemyData && isFinite(alchemyData.thermodynamicMetrics.kalchm) 
                   ? alchemyData.thermodynamicMetrics.kalchm.toFixed(2) 
                   : "unstable"}
               </span>
@@ -394,7 +394,7 @@ export default function AlchmForecastChart() {
             <div>
               <span className="text-muted-foreground">Monica:</span>
               <span className="ml-1 font-mono">
-                {isFinite(alchemyData.thermodynamicMetrics.monica) 
+                {alchemyData && isFinite(alchemyData.thermodynamicMetrics.monica) 
                   ? alchemyData.thermodynamicMetrics.monica.toFixed(2) 
                   : "undefined"}
               </span>
@@ -402,12 +402,12 @@ export default function AlchmForecastChart() {
             <div>
               <span className="text-muted-foreground">Greg's Energy:</span>
               <span className="ml-1 font-mono">
-                {alchemyData.thermodynamicMetrics.gregsEnergy.toFixed(1)}
+                {alchemyData ? alchemyData.thermodynamicMetrics.gregsEnergy.toFixed(1) : "-"}
               </span>
             </div>
             <div>
               <span className="text-muted-foreground">Dominant:</span>
-              <span className="ml-1 font-medium">{alchemyData.dominantElement}</span>
+              <span className="ml-1 font-medium">{alchemyData ? alchemyData.dominantElement : "-"}</span>
             </div>
           </div>
         </div>
