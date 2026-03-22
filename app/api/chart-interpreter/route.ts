@@ -1,9 +1,17 @@
 import { generateText } from "ai"
 import { openai } from "@ai-sdk/openai"
 import { NextResponse } from "next/server"
+import { verifyApiKeys } from "../secure-config"
 
 export async function POST(req: Request) {
   try {
+    if (!verifyApiKeys()) {
+        return NextResponse.json({
+          interpretation: "The stars are currently difficult to read due to cosmic interference (API keys missing). Please try interpreting your chart again later.",
+          error: "Configuration Error"
+        }, { status: 503 })
+    }
+
     const { chartData } = await req.json()
 
     const systemPrompt = `You are an expert astrologer specializing in natal chart interpretation.
@@ -22,6 +30,9 @@ Your analysis should be thorough but accessible to someone with basic astrologic
     return NextResponse.json({ interpretation: text })
   } catch (error) {
     console.error("Error in chart interpretation:", error)
-    return NextResponse.json({ error: "Failed to interpret chart" }, { status: 500 })
+    return NextResponse.json({ 
+      interpretation: "The stars are currently difficult to read due to cosmic interference. Please try interpreting your chart again later.",
+      error: "Failed to interpret chart" 
+    }, { status: 500 })
   }
 }

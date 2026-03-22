@@ -5,7 +5,7 @@ install:
 	yarn install
 
 # Run the development server
-serve dev:
+dev:
 	yarn dev
 
 # Build the project
@@ -21,7 +21,7 @@ lint:
 	yarn lint
 
 # Type-check the codebase
-check types:
+types:
 	yarn tsc --noEmit
 
 # Run all tests (add more as needed)
@@ -48,4 +48,4 @@ moment:
 clean:
 	rm -rf .next
 
-.PHONY: install dev build start lint check types test planets alchemize moment core-gregs-energy clean 
+.PHONY: install dev build start lint types test planets alchemize moment core-gregs-energy clean 

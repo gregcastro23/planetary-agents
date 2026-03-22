@@ -137,6 +137,7 @@ export async function fetchPlanetaryPositions(params: AstrologizeRequest): Promi
       },
       body: JSON.stringify(params),
       cache: 'no-store', // Prevent caching of API responses
+      signal: AbortSignal.timeout(4000), // Prevent Vercel Serverless timeout
     })
 
     if (!response.ok) {
@@ -311,6 +312,7 @@ export async function fetchAlchemizeAnalysis(params: Record<string, any>): Promi
       },
       body: JSON.stringify(params),
       cache: 'no-store',
+      signal: AbortSignal.timeout(4000), // Prevent Vercel Serverless timeout
     });
     if (!response.ok) {
       throw new Error(`Alchemize API request failed with status: ${response.status}`);
